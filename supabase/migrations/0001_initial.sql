@@ -57,9 +57,8 @@ create policy "Users can read own profile"
   on public.users for select
   using (auth.uid() = id);
 
-create policy "Users can update own profile"
-  on public.users for update
-  using (auth.uid() = id);
+-- No client-side INSERT/UPDATE policy on public.users: profile, plan, and export-credit
+-- writes happen only server-side via SUPABASE_SERVICE_ROLE_KEY.
 
 create policy "Users manage own projects"
   on public.projects for all

@@ -104,6 +104,31 @@ async function uploadScreenshot(
   return data.publicUrl || null;
 }
 
+/**
+ * Auto-provisions 1 starter project when a user has no project rows at all
+ * (there is no Postgres auth trigger). Archived projects count as existing,
+ * so a user who archived everything is not re-provisioned.
+ */
+async function ensureStarterProject(
+  supabase: SupabaseClient,
+  userId: string,
+  email: string
+): Promise<void> {
+  const { count, error } = await supabase
+    .from("projects")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId);
+  if (error || (count ?? 0) > 0) return;
+
+  await supabase.from("projects").insert({
+    user_id: userId,
+    name: "Staging Site",
+    domain: "https://staging.example.com",
+    public_key: generatePublicKey(),
+    notify_email: email,
+  });
+}
+
 export const supabaseStore = {
   async getOrCreateUser(id: string | null, email: string): Promise<UserRecord> {
     const supabase = getAdminClient();
@@ -115,7 +140,11 @@ export const supabaseStore = {
         .select("*")
         .eq("id", id)
         .maybeSingle();
-      if (existing) return mapUser(existing);
+      if (existing) {
+        const user = mapUser(existing);
+        await ensureStarterProject(supabase, user.id, user.email);
+        return user;
+      }
     }
 
     const { data: byEmail } = await supabase
@@ -123,7 +152,11 @@ export const supabaseStore = {
       .select("*")
       .eq("email", normalizedEmail)
       .maybeSingle();
-    if (byEmail) return mapUser(byEmail);
+    if (byEmail) {
+      const user = mapUser(byEmail);
+      await ensureStarterProject(supabase, user.id, user.email);
+      return user;
+    }
 
     if (!id) {
       throw new StoreError("UNAUTHORIZED", "Authenticated user ID required", 401);
@@ -136,17 +169,17 @@ export const supabaseStore = {
       .single();
 
     if (error || !inserted) {
-      throw new StoreError("DB_ERROR", error?.message || "Failed to create user", 500);
+      // Concurrent first requests (e.g. /auth/callback + /app render) can race on the insert.
+      const { data: raced } = await supabase.from("users").select("*").eq("id", id).maybeSingle();
+      if (!raced) {
+        throw new StoreError("DB_ERROR", error?.message || "Failed to create user", 500);
+      }
+      const user = mapUser(raced);
+      await ensureStarterProject(supabase, user.id, user.email);
+      return user;
     }
 
-    // Auto-provision 1 starter project
-    await supabase.from("projects").insert({
-      user_id: id,
-      name: "Staging Site",
-      domain: "https://staging.example.com",
-      public_key: generatePublicKey(),
-      notify_email: normalizedEmail,
-    });
+    await ensureStarterProject(supabase, id, normalizedEmail);
 
     return mapUser(inserted);
   },
