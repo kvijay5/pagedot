@@ -1,0 +1,77 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  parseBillingEvent,
+  resolvePlanFromProductId,
+  verifyBillingSignature,
+} from "@/lib/billing";
+import { getStore } from "@/lib/store";
+
+export async function POST(request: NextRequest) {
+  const rawBody = await request.text();
+
+  const signatureValid = verifyBillingSignature(
+    rawBody,
+    request.headers,
+    process.env.BILLING_WEBHOOK_SECRET
+  );
+  if (!signatureValid) {
+    return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
+  }
+
+  let payload: unknown;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+  }
+
+  const event = parseBillingEvent(payload);
+  const plan = resolvePlanFromProductId(event.productId, process.env);
+
+  // CRITICAL: Webhook isolation for shared Dodo Payments accounts.
+  // Any unmatched or unrelated product_id immediately returns 200 OK no-op.
+  if (!plan) {
+    return NextResponse.json(
+      { ok: true, ignored: true, reason: "unmatched_product_id" },
+      { status: 200 }
+    );
+  }
+
+  if (!event.isSuccessEvent) {
+    return NextResponse.json(
+      { ok: true, ignored: true, reason: "non_success_event", eventType: event.eventType },
+      { status: 200 }
+    );
+  }
+
+  if (!event.userId && !event.email) {
+    return NextResponse.json(
+      { ok: true, ignored: true, reason: "missing_user_attribution" },
+      { status: 200 }
+    );
+  }
+
+  const store = getStore();
+  const updated = await store.updateUserPlan(
+    { userId: event.userId, email: event.email },
+    plan,
+    event.billingCustomerId
+  );
+
+  if (!updated) {
+    return NextResponse.json(
+      { ok: true, ignored: true, reason: "user_not_found" },
+      { status: 200 }
+    );
+  }
+
+  return NextResponse.json(
+    {
+      ok: true,
+      upgraded: true,
+      plan: updated.plan,
+      userId: updated.id,
+    },
+    { status: 200 }
+  );
+}

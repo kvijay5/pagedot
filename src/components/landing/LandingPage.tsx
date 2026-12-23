@@ -88,7 +88,7 @@ export function LandingPage() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/app" prefetch={false}
+              href="/app"
               className="text-xs sm:text-sm text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
             >
               Sign in
@@ -132,7 +132,7 @@ export function LandingPage() {
                 <ArrowRight className="h-4 w-4" />
               </a>
               <Link
-                href="/app" prefetch={false}
+                href="/app"
                 className="inline-flex items-center justify-center gap-2 border border-[#32323B] bg-[#121215] px-5 py-3 text-sm font-medium text-[#FAFAFA] hover:border-[#FAFAFA] transition-colors"
               >
                 Try Free on 1 Staging Site (3 pins)
@@ -366,7 +366,7 @@ export function LandingPage() {
                 </div>
 
                 <Link
-                  href="/app" prefetch={false}
+                  href="/app"
                   className="inline-flex items-center justify-center border border-[#32323B] bg-[#0A0A0B] px-4 py-3 text-sm font-medium text-[#FAFAFA] hover:border-[#FAFAFA] transition-colors"
                 >
                   Try Free on 1 Staging Site
@@ -404,16 +404,21 @@ export function LandingPage() {
                   </ul>
                 </div>
 
-                <a
-                  href={checkoutHref}
-                  className="inline-flex items-center justify-center gap-2 bg-[#FF4D00] px-4 py-3 text-sm font-medium text-[#FAFAFA] hover:bg-[#E04300] transition-colors"
-                >
-                  <span>
-                    Get {selectedPlan.name} — {selectedPlan.priceLabel}{" "}
-                    {selectedPlan.cadence}
-                  </span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
+                <div className="space-y-2.5">
+                  <a
+                    href={checkoutHref}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#FF4D00] px-4 py-3 text-sm font-medium text-[#FAFAFA] hover:bg-[#E04300] transition-colors"
+                  >
+                    <span>
+                      Get {selectedPlan.name} — {selectedPlan.priceLabel}{" "}
+                      {selectedPlan.cadence}
+                    </span>
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                  <p className="text-center font-mono text-[11px] text-[#71717A]">
+                    Have a launch or regional code? Apply at checkout.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -436,7 +441,7 @@ export function LandingPage() {
             <a href="#pricing" className="hover:text-[#FAFAFA]">
               Pricing
             </a>
-            <Link href="/app" prefetch={false} className="hover:text-[#FAFAFA]">
+            <Link href="/app" className="hover:text-[#FAFAFA]">
               Pin Inbox
             </Link>
           </div>

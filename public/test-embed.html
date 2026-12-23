@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acme Client Staging Site — Embed Test</title>
+  <style>
+    /* Deliberate host page styles to prove Shadow DOM CSS isolation */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #f6f4ef;
+      color: #1c1917;
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 2px solid #d6d3d1;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    main {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px 100px;
+    }
+    .hero {
+      background: #ffffff;
+      border: 2px solid #e7e5e4;
+      padding: 32px;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 32px;
+      line-height: 1.15;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      color: #57534e;
+      font-size: 16px;
+    }
+    button.host-cta {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #d6d3d1;
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: #57534e;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Northwind Staging</div>
+    <span style="font-family: monospace; font-size: 12px; color: #78716c;">v2.4-rc1</span>
+  </header>
+  <main>
+    <section class="hero" data-section="staging-hero">
+      <h1 id="hero-headline">Client staging build for final review</h1>
+      <p>Click the floating Pagedot pill in the bottom-right corner and tap any element on this page to drop a real bug pin.</p>
+      <button type="button" class="host-cta" data-cta="book-demo">Book a consultation</button>
+    </section>
+    <section class="cards">
+      <article class="card" data-testid="pricing-card">
+        <h2>Annual Retainer</h2>
+        <p>Check the alignment on mobile and confirm the billing copy.</p>
+      </article>
+      <article class="card" data-testid="faq-card">
+        <h2>Launch Timeline</h2>
+        <p>Staging sign-off due Friday at 5pm.</p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var key = params.get("project");
+      if (!key) return;
+      var s = document.createElement("script");
+      s.src = "/widget.js";
+      s.setAttribute("data-project", key);
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>

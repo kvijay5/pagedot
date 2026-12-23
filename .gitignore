@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local fallback store
+.pagedot-local-data.json
+.pagedot-local-screenshots/
