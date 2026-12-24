@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { sendNewPinNotifications } from "@/lib/notifications";
+import { validateScreenshotDataUrl } from "@/lib/screenshot";
 import { getStore } from "@/lib/store";
 import { StoreError, type PinStatus } from "@/lib/types";
 
@@ -70,6 +71,22 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Server-side screenshot hardening: image/webp data URL + RIFF/WEBP magic + <=150KB.
+  // null/undefined/empty keeps the metadata-only fallback.
+  const rawScreenshot =
+    body.screenshotDataUrl !== undefined
+      ? body.screenshotDataUrl
+      : body.screenshot_data_url !== undefined
+        ? body.screenshot_data_url
+        : null;
+  const screenshot = validateScreenshotDataUrl(rawScreenshot);
+  if (!screenshot.ok) {
+    return NextResponse.json(
+      { error: screenshot.error, code: "INVALID_SCREENSHOT" },
+      { status: 400, headers: CORS_HEADERS }
+    );
+  }
+
   try {
     const store = getStore();
     const { pin, project, owner } = await store.createPin(projectKey, {
@@ -99,11 +116,9 @@ export async function POST(request: NextRequest) {
       clickXPct: Number(body.clickXPct ?? body.click_x_pct ?? 50),
       clickYPct: Number(body.clickYPct ?? body.click_y_pct ?? 50),
       screenshotDataUrl:
-        typeof body.screenshotDataUrl === "string"
-          ? body.screenshotDataUrl
-          : typeof body.screenshot_data_url === "string"
-            ? body.screenshot_data_url
-            : null,
+        screenshot.present && typeof rawScreenshot === "string"
+          ? rawScreenshot.trim()
+          : null,
     });
 
     const appUrl =

@@ -4,6 +4,7 @@ import {
   extractProductId,
   parseBillingEvent,
   resolvePlanFromProductId,
+  checkWebhookTimestamp,
   verifyBillingSignature,
 } from "./billing";
 
@@ -76,5 +77,53 @@ describe("Dodo Payments webhook product_id isolation", () => {
       "webhook-signature": "v1,invalid_signature",
     });
     expect(verifyBillingSignature(body, badHeaders, secret)).toBe(false);
+  });
+});
+
+describe("billing webhook replay protection (5 minute tolerance)", () => {
+  const now = Date.UTC(2026, 11, 24, 8, 0, 0);
+  const nowSec = Math.floor(now / 1000);
+  const headersWith = (ts?: string) =>
+    new Headers(ts === undefined ? {} : { "webhook-timestamp": ts });
+
+  it("accepts a fresh webhook-timestamp within 5 minutes", () => {
+    expect(checkWebhookTimestamp(headersWith(String(nowSec)), {}, now)).toEqual({
+      ok: true,
+      checked: true,
+    });
+    expect(
+      checkWebhookTimestamp(headersWith(String(nowSec - 4 * 60)), {}, now).ok
+    ).toBe(true);
+  });
+
+  it("rejects a webhook-timestamp older than 5 minutes", () => {
+    expect(
+      checkWebhookTimestamp(headersWith(String(nowSec - 6 * 60)), {}, now).ok
+    ).toBe(false);
+    expect(checkWebhookTimestamp(headersWith("1000000000"), {}, now).ok).toBe(false);
+  });
+
+  it("rejects a webhook-timestamp more than 5 minutes in the future", () => {
+    expect(
+      checkWebhookTimestamp(headersWith(String(nowSec + 6 * 60)), {}, now).ok
+    ).toBe(false);
+    expect(
+      checkWebhookTimestamp(headersWith(String(nowSec + 4 * 60)), {}, now).ok
+    ).toBe(true);
+  });
+
+  it("checks payload timestamps (ISO strings) when present", () => {
+    const old = new Date(now - 10 * 60 * 1000).toISOString();
+    const fresh = new Date(now - 30 * 1000).toISOString();
+    expect(checkWebhookTimestamp(headersWith(), { timestamp: old }, now).ok).toBe(false);
+    expect(checkWebhookTimestamp(headersWith(), { data: { timestamp: fresh } }, now).ok).toBe(true);
+  });
+
+  it("rejects an unparseable timestamp and skips when no timestamp is present", () => {
+    expect(checkWebhookTimestamp(headersWith("not-a-time"), {}, now).ok).toBe(false);
+    expect(checkWebhookTimestamp(headersWith(), { type: "payment.succeeded" }, now)).toEqual({
+      ok: true,
+      checked: false,
+    });
   });
 });

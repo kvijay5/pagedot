@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  checkWebhookTimestamp,
   parseBillingEvent,
   resolvePlanFromProductId,
   verifyBillingSignature,
@@ -23,6 +24,13 @@ export async function POST(request: NextRequest) {
     payload = JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+  }
+
+  // Replay protection: reject signed webhooks whose timestamp is older than
+  // 5 minutes (or more than 5 minutes in the future) before any plan change.
+  const timestampCheck = checkWebhookTimestamp(request.headers, payload);
+  if (!timestampCheck.ok) {
+    return NextResponse.json({ error: "Webhook timestamp expired" }, { status: 401 });
   }
 
   const event = parseBillingEvent(payload);

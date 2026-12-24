@@ -123,6 +123,68 @@ export function parseBillingEvent(payload: unknown): ParsedBillingEvent {
   };
 }
 
+export const WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS = 5 * 60;
+
+export type WebhookTimestampCheck =
+  | { ok: true; checked: boolean }
+  | { ok: false; reason: "expired" | "invalid" };
+
+function parseTimestampSeconds(raw: unknown): number | null {
+  if (typeof raw === "number") {
+    if (!Number.isFinite(raw)) return null;
+    // Milliseconds epoch values are normalized to seconds.
+    return raw > 1e12 ? raw / 1000 : raw;
+  }
+  const value = asString(raw);
+  if (!value) return null;
+  if (/^\d+(\.\d+)?$/.test(value)) {
+    const num = Number(value);
+    return num > 1e12 ? num / 1000 : num;
+  }
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? null : parsed / 1000;
+}
+
+/**
+ * Replay protection: when a webhook timestamp is present (the Standard Webhooks
+ * `webhook-timestamp` header and/or a `timestamp` field in the payload), reject it
+ * if it is more than 5 minutes in the past or future, or if it cannot be parsed.
+ * When no timestamp is present at all, the check is skipped.
+ */
+export function checkWebhookTimestamp(
+  headers: Headers,
+  payload: unknown,
+  nowMs: number = Date.now(),
+  toleranceSeconds: number = WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS
+): WebhookTimestampCheck {
+  const candidates: unknown[] = [];
+  const headerTs = headers.get("webhook-timestamp");
+  if (headerTs !== null && headerTs.trim() !== "") candidates.push(headerTs);
+
+  const root = asRecord(payload);
+  if (root) {
+    if (root.timestamp !== undefined && root.timestamp !== null) {
+      candidates.push(root.timestamp);
+    }
+    const data = asRecord(root.data);
+    if (data && data.timestamp !== undefined && data.timestamp !== null) {
+      candidates.push(data.timestamp);
+    }
+  }
+
+  if (candidates.length === 0) return { ok: true, checked: false };
+
+  const nowSeconds = nowMs / 1000;
+  for (const candidate of candidates) {
+    const seconds = parseTimestampSeconds(candidate);
+    if (seconds === null) return { ok: false, reason: "invalid" };
+    if (Math.abs(nowSeconds - seconds) > toleranceSeconds) {
+      return { ok: false, reason: "expired" };
+    }
+  }
+  return { ok: true, checked: true };
+}
+
 function timingSafeCompare(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);

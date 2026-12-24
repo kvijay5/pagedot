@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { FREE_LIMITS } from "../brand";
+import { decodeValidWebpScreenshot } from "../screenshot";
 import {
   isPaidPlan,
   serializePinForPlan,
@@ -69,18 +70,13 @@ function generatePublicKey(): string {
 
 function saveLocalScreenshot(dataUrl: string | null | undefined): string | null {
   if (!dataUrl || typeof dataUrl !== "string") return null;
-  const match = dataUrl.match(/^data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) return null;
-
-  const ext = match[1] === "jpeg" ? "jpg" : match[1];
-  const bytes = Buffer.from(match[2], "base64");
-  if (bytes.byteLength === 0 || bytes.byteLength > 200 * 1024) {
-    return null;
-  }
+  // Only valid image/webp (RIFF/WEBP magic) up to 150KB is stored.
+  const bytes = decodeValidWebpScreenshot(dataUrl);
+  if (!bytes) return null;
 
   const dir = getLocalScreenshotsDir();
   fs.mkdirSync(dir, { recursive: true });
-  const filename = `${crypto.randomUUID()}.${ext}`;
+  const filename = `${crypto.randomUUID()}.webp`;
   fs.writeFileSync(path.join(/*turbopackIgnore: true*/ dir, filename), bytes);
   return `/api/screenshots/${filename}`;
 }

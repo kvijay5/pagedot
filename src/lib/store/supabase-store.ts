@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { FREE_LIMITS, type PlanTier } from "../brand";
+import { decodeValidWebpScreenshot } from "../screenshot";
 import {
   isPaidPlan,
   serializePinForPlan,
@@ -86,18 +87,14 @@ async function uploadScreenshot(
   dataUrl: string | null | undefined
 ): Promise<string | null> {
   if (!dataUrl || typeof dataUrl !== "string") return null;
-  const match = dataUrl.match(/^data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) return null;
+  // Only valid image/webp (RIFF/WEBP magic) up to 150KB is stored.
+  const bytes = decodeValidWebpScreenshot(dataUrl);
+  if (!bytes) return null;
 
-  const mime = `image/${match[1]}`;
-  const ext = match[1] === "jpeg" ? "jpg" : match[1];
-  const bytes = Buffer.from(match[2], "base64");
-  if (bytes.byteLength === 0 || bytes.byteLength > 200 * 1024) return null;
-
-  const objectPath = `${projectId}/${crypto.randomUUID()}.${ext}`;
+  const objectPath = `${projectId}/${crypto.randomUUID()}.webp`;
   const { error } = await supabase.storage
     .from("pin-screenshots")
-    .upload(objectPath, bytes, { contentType: mime, upsert: false });
+    .upload(objectPath, bytes, { contentType: "image/webp", upsert: false });
 
   if (error) return null;
   const { data } = supabase.storage.from("pin-screenshots").getPublicUrl(objectPath);

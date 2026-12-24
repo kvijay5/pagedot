@@ -43,7 +43,10 @@ export function LandingPage() {
 
   const selectedPlan =
     billingPlan === "solo_lifetime" ? PRICING.solo : PRICING.pro;
+  // Pricing card CTA follows the $39 once / $19/mo toggle.
   const checkoutHref = getHostedCheckoutUrl(billingPlan);
+  // Header and hero CTAs are labelled "$39", so they always open the Solo one-time checkout.
+  const soloCheckoutHref = getHostedCheckoutUrl("solo_lifetime");
 
   const handleCopyScript = async () => {
     try {
@@ -94,7 +97,7 @@ export function LandingPage() {
               Sign in
             </Link>
             <a
-              href={checkoutHref}
+              href={soloCheckoutHref}
               className="inline-flex items-center gap-1.5 bg-[#FF4D00] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#FAFAFA] hover:bg-[#E04300] transition-colors"
             >
               <span>Get Solo — $39</span>
@@ -125,7 +128,7 @@ export function LandingPage() {
             {/* Primary & Secondary CTAs */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
               <a
-                href={checkoutHref}
+                href={soloCheckoutHref}
                 className="inline-flex items-center justify-center gap-2 bg-[#FF4D00] px-5 py-3 text-sm font-medium text-[#FAFAFA] hover:bg-[#E04300] transition-colors"
               >
                 <span>Get Solo License — $39 once</span>
@@ -141,8 +144,8 @@ export function LandingPage() {
 
             {/* 1-Line Script Preview */}
             <div className="pt-2">
-              <div className="flex items-center justify-between gap-3 border border-[#232329] bg-[#121215] px-4 py-3">
-                <code className="font-mono text-xs text-[#A1A1AA] overflow-x-auto whitespace-nowrap">
+              <div className="flex flex-col items-stretch gap-3 border border-[#232329] bg-[#121215] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+                <code className="block w-full min-w-0 flex-1 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[#A1A1AA] sm:overflow-x-auto sm:whitespace-nowrap sm:break-normal sm:leading-normal">
                   <span className="text-[#71717A]">&lt;script </span>
                   <span className="text-[#FAFAFA]">
                     src=&quot;https://pagedot.app/widget.js&quot;
@@ -155,7 +158,7 @@ export function LandingPage() {
                 <button
                   type="button"
                   onClick={handleCopyScript}
-                  className="inline-flex items-center gap-1.5 border border-[#232329] bg-[#0A0A0B] px-2.5 py-1 text-xs font-mono text-[#FAFAFA] hover:border-[#32323B] shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-[#232329] bg-[#0A0A0B] px-2.5 py-1 text-xs font-mono text-[#FAFAFA] hover:border-[#32323B] shrink-0 self-end cursor-pointer sm:self-auto"
                 >
                   {scriptCopied ? (
                     <>
