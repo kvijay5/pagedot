@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "npm run build:widget && next build",
+    "build:cf": "opennextjs-cloudflare build",
+    "deploy:cf": "opennextjs-cloudflare deploy",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -21,6 +23,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -31,6 +34,7 @@
     "playwright-core": "^1.66.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "wrangler": "^4.177.0"
   }
 }

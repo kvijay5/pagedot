@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pagedot",
+  "main": ".open-next/worker.js",
+  // Must be >= 2024-09-23 for nodejs_compat; @opennextjs/cloudflare 1.21 recommends >= 2026-11-10.
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    // Serve public/*.html (e.g. /test-embed.html) at their exact URL instead of
+    // redirecting to the extensionless path, matching `next start` behavior.
+    "html_handling": "none"
+  },
+  "services": [
+    {
+      // Self-reference service binding used for cache revalidation; must match "name".
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "pagedot"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
