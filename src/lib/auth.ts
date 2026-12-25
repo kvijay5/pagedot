@@ -1,13 +1,14 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { getRuntimeEnv } from "./env";
 import { getStore, isSupabaseConfigured } from "./store";
 import type { UserRecord } from "./types";
 
 const LOCAL_COOKIE_NAME = "pagedot_session";
 
 function getCookieSecret(): string {
-  return process.env.BILLING_WEBHOOK_SECRET || "pagedot-local-dev-session-secret";
+  return getRuntimeEnv("BILLING_WEBHOOK_SECRET") || "pagedot-local-dev-session-secret";
 }
 
 function signSessionPayload(payload: string): string {
@@ -49,8 +50,8 @@ export function decodeLocalSession(
 export async function createSupabaseRouteClient() {
   const cookieStore = await cookies();
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    getRuntimeEnv("NEXT_PUBLIC_SUPABASE_URL") ?? "",
+    getRuntimeEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY") ?? "",
     {
       cookies: {
         getAll() {

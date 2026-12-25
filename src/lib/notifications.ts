@@ -1,4 +1,5 @@
 import { BRAND_NAME } from "./brand";
+import { getRuntimeEnv } from "./env";
 import { isPaidPlan, type PinRecord, type ProjectRecord, type UserRecord } from "./types";
 import { recordLocalNotification } from "./store/local-store";
 
@@ -22,9 +23,9 @@ export async function sendNewPinNotifications(params: {
   // 1. Owner email alert (Free + Paid — table-stakes parity)
   const recipientEmail = project.notifyEmail?.trim() || owner.email;
   if (recipientEmail) {
-    const resendKey = process.env.RESEND_API_KEY?.trim();
+    const resendKey = getRuntimeEnv("RESEND_API_KEY");
     const fromEmail =
-      process.env.EMAIL_FROM?.trim() || `${BRAND_NAME} <notifications@pagedot.app>`;
+      getRuntimeEnv("EMAIL_FROM") || `${BRAND_NAME} <notifications@pagedot.app>`;
     const inboxLink = `${appUrl.replace(/\/$/, "")}/app?project=${project.id}`;
     const subject = `[${BRAND_NAME}] Pin #${pin.pinNumber} on ${project.name}`;
     const textBody = [

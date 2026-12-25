@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
+import { getRuntimeEnv } from "@/lib/env";
 import { sendNewPinNotifications } from "@/lib/notifications";
 import { validateScreenshotDataUrl } from "@/lib/screenshot";
 import { getStore } from "@/lib/store";
@@ -122,7 +123,7 @@ export async function POST(request: NextRequest) {
     });
 
     const appUrl =
-      process.env.NEXT_PUBLIC_APP_URL?.trim() || new URL(request.url).origin;
+      getRuntimeEnv("NEXT_PUBLIC_APP_URL") || new URL(request.url).origin;
 
     // Trigger owner email (Free + Paid) and Slack (Paid only) without failing client submission
     await sendNewPinNotifications({ pin, project, owner, appUrl }).catch(() => undefined);
