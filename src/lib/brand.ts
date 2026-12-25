@@ -30,55 +30,41 @@ export const PRICING = {
 
 export interface CompetitorRow {
   name: string;
-  entryPrice: string;
-  viewerMode: string;
-  clientLogin: string;
-  seatTax: string;
+  startingPrice: string;
+  billingModel: string;
+  freeAccess: string;
+  aiExport: string;
   highlight?: boolean;
 }
 
 export const COMPETITOR_MATRIX: CompetitorRow[] = [
   {
-    name: "BugHerd",
-    entryPrice: "$50/mo",
-    viewerMode: "Extension or script",
-    clientLogin: "Name + email prompt",
-    seatTax: "Per member",
-  },
-  {
     name: "Marker.io",
-    entryPrice: "$59/mo",
-    viewerMode: "Widget + PM sync",
-    clientLogin: "No login",
-    seatTax: "Per seat",
+    startingPrice: "$59/mo ($39/mo yearly)",
+    billingModel: "Recurring",
+    freeAccess: "15-day trial",
+    aiExport: "No",
   },
   {
-    name: "MarkUp.io",
-    entryPrice: "$79/mo",
-    viewerMode: "Proxy viewer (breaks auth)",
-    clientLogin: "No login",
-    seatTax: "50-review cap",
+    name: "BugHerd",
+    startingPrice: "$50/mo ($42/mo yearly)",
+    billingModel: "Recurring",
+    freeAccess: "7-day trial",
+    aiExport: "No",
   },
   {
     name: "Pastel",
-    entryPrice: "$35/mo",
-    viewerMode: "Proxy canvas",
-    clientLogin: "No login",
-    seatTax: "Per team seat",
-  },
-  {
-    name: "Usersnap",
-    entryPrice: "€49/mo",
-    viewerMode: "Widget",
-    clientLogin: "No login",
-    seatTax: "Per dashboard seat",
+    startingPrice: "$35/mo ($350/yr)",
+    billingModel: "Recurring",
+    freeAccess: "1 user, 1 canvas",
+    aiExport: "No",
   },
   {
     name: BRAND_NAME,
-    entryPrice: "$39 once or $19/mo",
-    viewerMode: "1-line script on live DOM",
-    clientLogin: "Zero login",
-    seatTax: "No seats, ever",
+    startingPrice: "$39 one-time (Solo) / $19/mo (Pro)",
+    billingModel: "Pay once or monthly",
+    freeAccess: "Live sandbox + Free preview",
+    aiExport: "Yes (1-click Markdown)",
     highlight: true,
   },
 ];
