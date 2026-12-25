@@ -6,15 +6,13 @@ import {
   setLocalSessionCookie,
 } from "@/lib/auth";
 import { getRuntimeEnv } from "@/lib/env";
-import { getStore, getSupabaseEnvCheck, isSupabaseConfigured } from "@/lib/store";
+import { getStore, isSupabaseConfigured } from "@/lib/store";
 
 export async function GET() {
   const user = await getSessionUser();
   return NextResponse.json({
     user,
     authMode: isSupabaseConfigured() ? "supabase" : "local",
-    // Temporary safe debug (booleans only, no values) for Cloudflare runtime env checks.
-    envCheck: getSupabaseEnvCheck(),
   });
 }
 
