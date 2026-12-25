@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { FREE_LIMITS } from "../brand";
+import { getRuntimeEnv } from "../env";
 import { decodeValidWebpScreenshot } from "../screenshot";
 import {
   isPaidPlan,
@@ -27,14 +28,14 @@ interface LocalDatabase {
 
 function getDbPath(): string {
   return (
-    process.env.PAGEDOT_LOCAL_DB_PATH ||
+    getRuntimeEnv("PAGEDOT_LOCAL_DB_PATH") ||
     path.join(process.cwd(), ".pagedot-local-data.json")
   );
 }
 
 export function getLocalScreenshotsDir(): string {
   return (
-    process.env.PAGEDOT_LOCAL_SCREENSHOTS_DIR ||
+    getRuntimeEnv("PAGEDOT_LOCAL_SCREENSHOTS_DIR") ||
     path.join(process.cwd(), ".pagedot-local-screenshots")
   );
 }

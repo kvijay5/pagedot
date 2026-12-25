@@ -5,13 +5,16 @@ import {
   getSessionUser,
   setLocalSessionCookie,
 } from "@/lib/auth";
-import { getStore, isSupabaseConfigured } from "@/lib/store";
+import { getRuntimeEnv } from "@/lib/env";
+import { getStore, getSupabaseEnvCheck, isSupabaseConfigured } from "@/lib/store";
 
 export async function GET() {
   const user = await getSessionUser();
   return NextResponse.json({
     user,
     authMode: isSupabaseConfigured() ? "supabase" : "local",
+    // Temporary safe debug (booleans only, no values) for Cloudflare runtime env checks.
+    envCheck: getSupabaseEnvCheck(),
   });
 }
 
@@ -24,7 +27,7 @@ export async function POST(request: NextRequest) {
   }
 
   const origin =
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || new URL(request.url).origin;
+    getRuntimeEnv("NEXT_PUBLIC_APP_URL") || new URL(request.url).origin;
 
   if (isSupabaseConfigured()) {
     const supabase = await createSupabaseRouteClient();

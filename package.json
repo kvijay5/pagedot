@@ -2,6 +2,7 @@
   "name": "pagedot",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "npm@11.21.2",
   "scripts": {
     "dev": "next dev",
     "build": "npm run build:widget && next build",

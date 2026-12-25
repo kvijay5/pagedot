@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { FREE_LIMITS, type PlanTier } from "../brand";
+import { getRuntimeEnv } from "../env";
 import { decodeValidWebpScreenshot } from "../screenshot";
 import {
   isPaidPlan,
@@ -20,8 +21,8 @@ let cachedAdmin: SupabaseClient | null = null;
 
 function getAdminClient(): SupabaseClient {
   if (cachedAdmin) return cachedAdmin;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = getRuntimeEnv("NEXT_PUBLIC_SUPABASE_URL");
+  const key = getRuntimeEnv("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) {
     throw new StoreError("CONFIG_ERROR", "Supabase is not configured.", 500);
   }

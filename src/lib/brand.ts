@@ -83,14 +83,45 @@ export const COMPETITOR_MATRIX: CompetitorRow[] = [
   },
 ];
 
+/**
+ * Reads a NEXT_PUBLIC_* value without letting webpack inline it to `undefined`
+ * on the server. `baked` is the literal `process.env.NEXT_PUBLIC_*` expression,
+ * which the browser bundle still needs (client code has no runtime env), and is
+ * used as a fallback when the dynamic lookup finds nothing.
+ */
+function readPublicEnv(key: string, baked: string | undefined): string | undefined {
+  try {
+    const env = process.env as Record<string, string | undefined>;
+    const dynamic = env[key];
+    if (typeof dynamic === "string" && dynamic.trim()) return dynamic.trim();
+  } catch {
+    // ignore
+  }
+  if (typeof window === "undefined") {
+    try {
+      // Same global the OpenNext worker sets for getCloudflareContext().
+      const ctx = (globalThis as unknown as Record<symbol, { env?: Record<string, unknown> } | undefined>)[
+        Symbol.for("__cloudflare-context__")
+      ];
+      const value = ctx?.env?.[key];
+      if (typeof value === "string" && value.trim()) return value.trim();
+    } catch {
+      // ignore
+    }
+  }
+  return typeof baked === "string" && baked.trim() ? baked.trim() : undefined;
+}
+
 export function getHostedCheckoutUrl(
   plan: "solo_lifetime" | "pro_monthly",
   opts?: { userId?: string; email?: string }
 ): string {
   const baseUrl =
     plan === "solo_lifetime"
-      ? process.env.NEXT_PUBLIC_CHECKOUT_SOLO_URL || "/app?upgrade=solo_lifetime"
-      : process.env.NEXT_PUBLIC_CHECKOUT_PRO_URL || "/app?upgrade=pro_monthly";
+      ? readPublicEnv("NEXT_PUBLIC_CHECKOUT_SOLO_URL", process.env.NEXT_PUBLIC_CHECKOUT_SOLO_URL) ||
+        "/app?upgrade=solo_lifetime"
+      : readPublicEnv("NEXT_PUBLIC_CHECKOUT_PRO_URL", process.env.NEXT_PUBLIC_CHECKOUT_PRO_URL) ||
+        "/app?upgrade=pro_monthly";
 
   if (baseUrl.startsWith("/")) {
     return baseUrl;

@@ -5,6 +5,7 @@ import {
   resolvePlanFromProductId,
   verifyBillingSignature,
 } from "@/lib/billing";
+import { getRuntimeEnv } from "@/lib/env";
 import { getStore } from "@/lib/store";
 
 export async function POST(request: NextRequest) {
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
   const signatureValid = verifyBillingSignature(
     rawBody,
     request.headers,
-    process.env.BILLING_WEBHOOK_SECRET
+    getRuntimeEnv("BILLING_WEBHOOK_SECRET")
   );
   if (!signatureValid) {
     return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
@@ -34,7 +35,10 @@ export async function POST(request: NextRequest) {
   }
 
   const event = parseBillingEvent(payload);
-  const plan = resolvePlanFromProductId(event.productId, process.env);
+  const plan = resolvePlanFromProductId(event.productId, {
+    DODO_SOLO_PRODUCT_ID: getRuntimeEnv("DODO_SOLO_PRODUCT_ID"),
+    DODO_PRO_PRODUCT_ID: getRuntimeEnv("DODO_PRO_PRODUCT_ID"),
+  });
 
   // CRITICAL: Webhook isolation for shared Dodo Payments accounts.
   // Any unmatched or unrelated product_id immediately returns 200 OK no-op.
