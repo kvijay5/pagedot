@@ -2,17 +2,16 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Copy } from "lucide-react";
-import {
-  BRAND_NAME,
-  COMPETITOR_MATRIX,
-  PRICING,
-  getHostedCheckoutUrl,
-} from "@/lib/brand";
+import { ArrowRight, Check, Copy, ShieldCheck } from "lucide-react";
+import { BRAND_NAME, COMPETITOR_MATRIX, PRICING } from "@/lib/brand";
 import { buildScriptTag } from "@/lib/pin-utils";
 import { LiveSandbox } from "./LiveSandbox";
+import { BeforeAfterHandoff } from "./BeforeAfterHandoff";
+import { EmbedIsolationProof } from "./EmbedIsolationProof";
+import { TrustAndFaq } from "./TrustAndFaq";
 
-const DEMO_SCRIPT = buildScriptTag("https://pagedot.app", "pd_live_9x8k2m");
+const WIDGET_ORIGIN = "https://pagedot.app";
+const DEMO_SCRIPT = buildScriptTag(WIDGET_ORIGIN, "pd_live_9x8k2m");
 
 const STEPS = [
   {
@@ -35,7 +34,15 @@ const STEPS = [
   },
 ] as const;
 
-export function LandingPage() {
+interface LandingPageProps {
+  soloCheckoutUrl: string;
+  proCheckoutUrl: string;
+}
+
+export function LandingPage({
+  soloCheckoutUrl,
+  proCheckoutUrl,
+}: LandingPageProps) {
   const [billingPlan, setBillingPlan] = useState<
     "solo_lifetime" | "pro_monthly"
   >("solo_lifetime");
@@ -44,9 +51,10 @@ export function LandingPage() {
   const selectedPlan =
     billingPlan === "solo_lifetime" ? PRICING.solo : PRICING.pro;
   // Pricing card CTA follows the $39 once / $19/mo toggle.
-  const checkoutHref = getHostedCheckoutUrl(billingPlan);
+  const checkoutHref =
+    billingPlan === "solo_lifetime" ? soloCheckoutUrl : proCheckoutUrl;
   // Header and hero CTAs are labelled "$39", so they always open the Solo one-time checkout.
-  const soloCheckoutHref = getHostedCheckoutUrl("solo_lifetime");
+  const soloCheckoutHref = soloCheckoutUrl;
 
   const handleCopyScript = async () => {
     try {
@@ -220,6 +228,12 @@ export function LandingPage() {
           </div>
         </section>
 
+        {/* Before vs. After Handoff Comparison */}
+        <BeforeAfterHandoff />
+
+        {/* Interactive Embed + Live Shadow DOM Isolation Proof */}
+        <EmbedIsolationProof widgetOrigin={WIDGET_ORIGIN} />
+
         {/* Competitor Price Anchor Table */}
         <section
           id="compare"
@@ -240,53 +254,64 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="overflow-x-auto border border-[#232329]">
-              <table className="w-full text-left border-collapse min-w-[600px]">
-                <thead>
-                  <tr className="border-b border-[#232329] bg-[#121215] font-mono text-xs text-[#71717A]">
-                    <th className="px-4 py-3 font-medium">TOOL</th>
-                    <th className="px-4 py-3 font-medium">ENTRY PRICE</th>
-                    <th className="px-4 py-3 font-medium">HOW IT RUNS</th>
-                    <th className="px-4 py-3 font-medium">CLIENT LOGIN</th>
-                    <th className="px-4 py-3 font-medium">SEAT LIMITS</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#232329] text-sm">
-                  {COMPETITOR_MATRIX.map((row) => (
-                    <tr
-                      key={row.name}
-                      className={
-                        row.highlight
-                          ? "bg-[#161210] text-[#FAFAFA]"
-                          : "bg-[#0A0A0B] text-[#A1A1AA]"
-                      }
-                    >
-                      <td className="px-4 py-3.5 font-medium text-[#FAFAFA]">
-                        <span className="inline-flex items-center gap-2">
-                          {row.highlight && (
-                            <span className="h-2 w-2 bg-[#FF4D00]" />
-                          )}
-                          {row.name}
-                        </span>
-                      </td>
-                      <td
-                        className={`px-4 py-3.5 font-mono text-xs tabular-nums ${
-                          row.highlight
-                            ? "text-[#FF4D00] font-semibold"
-                            : "text-[#FAFAFA]"
-                        }`}
-                      >
-                        {row.entryPrice}
-                      </td>
-                      <td className="px-4 py-3.5">{row.viewerMode}</td>
-                      <td className="px-4 py-3.5">{row.clientLogin}</td>
-                      <td className="px-4 py-3.5 font-mono text-xs">
-                        {row.seatTax}
-                      </td>
+            <div className="space-y-3">
+              <div className="overflow-x-auto border border-[#232329]">
+                <table className="w-full text-left border-collapse min-w-[680px]">
+                  <thead>
+                    <tr className="border-b border-[#232329] bg-[#121215] font-mono text-xs text-[#71717A] uppercase">
+                      <th className="px-4 py-3 font-medium">Tool</th>
+                      <th className="px-4 py-3 font-medium">Starting Price</th>
+                      <th className="px-4 py-3 font-medium">Billing Model</th>
+                      <th className="px-4 py-3 font-medium">Free Access</th>
+                      <th className="px-4 py-3 font-medium">
+                        AI / Cursor Export
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#232329] text-sm">
+                    {COMPETITOR_MATRIX.map((row) => (
+                      <tr
+                        key={row.name}
+                        className={
+                          row.highlight
+                            ? "bg-[#161210] text-[#FAFAFA]"
+                            : "bg-[#0A0A0B] text-[#A1A1AA]"
+                        }
+                      >
+                        <td className="px-4 py-3.5 font-medium text-[#FAFAFA] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-2">
+                            {row.highlight && (
+                              <span className="h-2 w-2 bg-[#FF4D00] shrink-0" />
+                            )}
+                            {row.name}
+                          </span>
+                        </td>
+                        <td
+                          className={`px-4 py-3.5 font-mono text-xs tabular-nums ${
+                            row.highlight
+                              ? "text-[#FF4D00] font-semibold"
+                              : "text-[#FAFAFA]"
+                          }`}
+                        >
+                          {row.startingPrice}
+                        </td>
+                        <td className="px-4 py-3.5">{row.billingModel}</td>
+                        <td className="px-4 py-3.5">{row.freeAccess}</td>
+                        <td
+                          className={`px-4 py-3.5 font-mono text-xs ${
+                            row.highlight ? "text-[#FAFAFA]" : "text-[#71717A]"
+                          }`}
+                        >
+                          {row.aiExport}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="font-mono text-[11px] text-[#71717A]">
+                Competitor pricing reflects public entry plans as of late 2026.
+              </p>
             </div>
           </div>
         </section>
@@ -407,7 +432,7 @@ export function LandingPage() {
                   </ul>
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <a
                     href={checkoutHref}
                     className="w-full inline-flex items-center justify-center gap-2 bg-[#FF4D00] px-4 py-3 text-sm font-medium text-[#FAFAFA] hover:bg-[#E04300] transition-colors"
@@ -418,14 +443,22 @@ export function LandingPage() {
                     </span>
                     <ArrowRight className="h-4 w-4" />
                   </a>
-                  <p className="text-center font-mono text-[11px] text-[#71717A]">
-                    Have a launch or regional code? Apply at checkout.
+                  <div className="flex items-center justify-center gap-1.5 border border-[#232329] bg-[#0A0A0B] px-3 py-1.5 font-mono text-[11px] text-[#FAFAFA]">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#FF4D00]" />
+                    <span>14-day no-questions-asked refund guarantee</span>
+                  </div>
+                  <p className="text-center font-mono text-[11px] leading-relaxed text-[#71717A]">
+                    Secure checkout via Dodo Payments · No recurring lock-in on
+                    Solo · 30-second script install
                   </p>
                 </div>
               </div>
             </div>
           </div>
         </section>
+
+        {/* Proof Strip, Founder Block & FAQ Accordion */}
+        <TrustAndFaq />
       </main>
 
       {/* Footer */}
